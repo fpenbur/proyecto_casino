@@ -1,0 +1,22 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: casino_db
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "3306:3306"
+    volumes:
+      # Datos persistentes: no se pierden al parar el contenedor
+      - casino_data:/var/lib/mysql
+      # Los .sql de esta carpeta se ejecutan solo la primera vez que arranca
+      - ./db:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  casino_data:
